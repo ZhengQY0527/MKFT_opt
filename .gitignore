@@ -1,0 +1,7 @@
+output/
+data/
+__pycache__/
+.idea/
+nohup.out*
+*.mp4
+.vscode/

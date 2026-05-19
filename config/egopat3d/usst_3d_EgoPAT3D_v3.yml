@@ -1,0 +1,108 @@
+DATA:
+  data_path: ./data
+  dataset: EgoPAT3D
+  data_sub_path: EgoPAT3D
+  transform:
+    input_size: [64, 64]
+    means: [0.5, 0.5, 0.5]
+    stds: [0.5, 0.5, 0.5]
+  max_frames: 40
+  load_all: True
+  neglect_short_traj: False
+
+MODEL:
+  use_roi: True
+  arch: HTT
+  modalities: ['rgb', 'loc']
+  modalities_fusion_type: cross_attention
+
+
+  loc_dim: 128
+
+
+  vit:
+    feat_dim: 32
+    img_patch_size: 16
+    vit_num_layers: 1
+    num_heads: 6
+  
+  freeze_backbone: True
+
+
+
+
+  HTT_encoder: 
+    patch_size_list: [ 8]
+    layer_nums :  4
+    num_nodes :  3
+    seq_len :  40
+    num_experts_list :  1
+    d_model :  64
+    d_ff :  128
+    residual_connection :  1
+    revin :  0
+    output_traj_dim : 48
+
+  img_query_traj_model:
+    embed_size: 48
+    num_heads: 8
+    num_layers: 4
+
+  predict_leftandright: False
+
+
+  target: 3d
+  sup_obs: True
+  sup_vis_module: not
+
+
+  use_random_mask: False
+  random_mask_perdim: False
+  random_mask_prob: 0.99
+  
+
+  centralize: True
+  use_odom: True
+  aleatoric_uncertainty:
+    type: hybrid
+    act_out: softplus
+  
+TRAIN:
+  batch_size: 8
+  num_ratios: 1
+  ratios: [0.6]
+  loss:
+    type: CoordLoss
+    function: Huber
+    delta: 0.1
+    scale: 1000
+    robust_weighing: True
+    tau: 0.1
+    velo_coeff: 10.0
+    velo_warp: 1.0
+  base_lr: 0.00008
+  optimizer: Adam
+  weight_decay: 0
+  scheduler:
+    type: cosine
+    warmup_epoch: 10
+    lr_decay: 0.5
+    lr_decay_epoch: []
+    num_restarts: 0
+    min_lr_factor: 0.001
+    step_size: 30
+    gamma: 0.5
+  
+  epoch: 500
+  eval_interval: 1
+  snapshot_interval: 10
+  snapshot_prefix: usst_final_
+  
+TEST:
+  batch_size: 128
+  ratios: [0.6]
+  test_epoch: null
+  eval_space: 3d
+
+seed: 3047
+output_dir: output
